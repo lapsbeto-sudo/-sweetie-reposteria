@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
 
@@ -7,8 +7,6 @@ export default function AdminConfig() {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [exito, setExito] = useState(false)
-  const [subiendoLogo, setSubiendoLogo] = useState(false)
-  const logoInputRef = useRef(null)
 
   useEffect(() => {
     cargarConfig()
@@ -22,28 +20,6 @@ export default function AdminConfig() {
       console.error('Error al cargar configuración:', error)
     } finally {
       setCargando(false)
-    }
-  }
-
-  const handleSubirLogo = async (e) => {
-    const archivo = e.target.files[0]
-    if (!archivo) return
-
-    setSubiendoLogo(true)
-    try {
-      const resultado = await api.upload.imagen(archivo)
-      setConfig(prev => ({
-        ...prev,
-        logo: { ...prev.logo, imagen: resultado.url }
-      }))
-    } catch (error) {
-      console.error('Error al subir logo:', error)
-      alert('Error al subir el logo')
-    } finally {
-      setSubiendoLogo(false)
-      if (logoInputRef.current) {
-        logoInputRef.current.value = ''
-      }
     }
   }
 
@@ -151,27 +127,13 @@ export default function AdminConfig() {
                   </div>
                   <div className="flex-1">
                     <input
-                      type="file"
-                      ref={logoInputRef}
-                      onChange={handleSubirLogo}
-                      accept="image/*"
-                      className="hidden"
-                      id="logo-upload"
+                      type="url"
+                      placeholder="URL del logo (Unsplash, etc.)"
+                      value={config.logo.imagen}
+                      onChange={(e) => handleChangeLogo('imagen', e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
                     />
-                    <label
-                      htmlFor="logo-upload"
-                      className={`inline-flex items-center gap-2 px-4 py-2 border-2 border-dashed border-rosa text-rosa rounded-xl cursor-pointer hover:bg-rosa-claro transition-colors ${subiendoLogo ? 'opacity-50 pointer-events-none' : ''}`}
-                    >
-                      {subiendoLogo ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-rosa"></div>
-                      ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      )}
-                      Subir Logo
-                    </label>
-                    <p className="text-xs text-marron-claro mt-2">PNG, JPG o SVG (max 2MB)</p>
+                    <p className="text-xs text-marron-claro mt-2">URL de imagen del logo</p>
                   </div>
                 </div>
               </div>

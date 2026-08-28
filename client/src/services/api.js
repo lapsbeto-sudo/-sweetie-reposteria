@@ -149,9 +149,10 @@ export const api = {
   },
 
   upload: {
-    imagen: async (archivo) => {
+    imagen: async (url) => {
+      if (typeof url === 'string') return { url }
       const formData = new FormData()
-      formData.append('imagen', archivo)
+      formData.append('imagen', url)
       const res = await fetch(`${API_URL}/upload`, {
         method: 'POST',
         headers: getAuthHeaders(),
