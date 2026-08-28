@@ -3,7 +3,7 @@ import pool from '../config/db.js'
 export const obtenerProductos = async (req, res) => {
   try {
     const { categoria, busqueda } = req.query
-    let query = 'SELECT * FROM productos'
+    let query = 'SELECT id AS _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at FROM productos'
     const params = []
     const conditions = []
 
@@ -27,7 +27,7 @@ export const obtenerProductos = async (req, res) => {
 
 export const obtenerProductoPorId = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM productos WHERE id = $1', [req.params.id])
+    const result = await pool.query('SELECT id AS _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at FROM productos WHERE _id = $1', [req.params.id])
     if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
     res.json(result.rows[0])
   } catch (error) {
@@ -39,7 +39,7 @@ export const crearProducto = async (req, res) => {
   try {
     const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
     const result = await pool.query(
-      'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+      'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible !== undefined ? disponible : true]
     )
     res.status(201).json(result.rows[0])
@@ -52,7 +52,7 @@ export const actualizarProducto = async (req, res) => {
   try {
     const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
     const result = await pool.query(
-      'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING *',
+      'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible, req.params.id]
     )
     if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
@@ -64,9 +64,9 @@ export const actualizarProducto = async (req, res) => {
 
 export const eliminarProducto = async (req, res) => {
   try {
-    const result = await pool.query('DELETE FROM productos WHERE id = $1 RETURNING *', [req.params.id])
+    const result = await pool.query('DELETE FROM productos WHERE id = $1 RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at', [req.params.id])
     if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
-    res.json({ message: 'Producto eliminado' })
+    res.json({ message: 'Producto eliminado', producto: result.rows[0] })
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }

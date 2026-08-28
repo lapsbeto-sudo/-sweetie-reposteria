@@ -3,7 +3,7 @@ import pool from '../config/db.js'
 export const obtenerBanners = async (req, res) => {
   try {
     const { soloActivos } = req.query
-    let query = 'SELECT * FROM banners'
+    let query = 'SELECT id as _id, * FROM banners'
     if (soloActivos === 'true') query += ' WHERE activo = true'
     query += ' ORDER BY orden ASC'
     const result = await pool.query(query)
@@ -15,7 +15,7 @@ export const obtenerBanners = async (req, res) => {
 
 export const obtenerBannerPorId = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM banners WHERE id = $1', [req.params.id])
+    const result = await pool.query('SELECT id as _id, titulo, subtitulo, imagen, boton_texto, boton_enlace, activo, orden, created_at, updated_at FROM banners WHERE id = $1', [req.params.id])
     if (!result.rows.length) return res.status(404).json({ message: 'Banner no encontrado' })
     res.json(result.rows[0])
   } catch (error) {
