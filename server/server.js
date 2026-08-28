@@ -1,9 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
-import path from 'path'
-import { fileURLToPath } from 'url'
-import connectDB from './config/db.js'
+import pool from './config/db.js'
+import createTables from './config/schema.js'
 import productosRoutes from './routes/productos.js'
 import pedidosRoutes from './routes/pedidos.js'
 import authRoutes from './routes/auth.js'
@@ -12,9 +11,6 @@ import uploadRoutes from './routes/upload.js'
 import categoriasRoutes from './routes/categorias.js'
 import configuracionRoutes from './routes/configuracion.js'
 import authMiddleware from './middleware/auth.js'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
 
 dotenv.config()
 
@@ -34,14 +30,20 @@ app.use('/api/banners', bannersRoutes)
 app.use('/api/upload', authMiddleware, uploadRoutes)
 app.use('/api/categorias', categoriasRoutes)
 app.use('/api/configuracion', configuracionRoutes)
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Sweetie API funcionando' })
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1')
+    res.json({ status: 'ok', message: 'Sweetie API funcionando', db: 'conectada' })
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: 'DB desconectada', error: error.message })
+  }
 })
 
 const iniciarServidor = async () => {
-  await connectDB()
+  await pool.connect()
+  console.log('PostgreSQL conectado')
+  await createTables()
   app.listen(PORT, () => {
     console.log(`Servidor corriendo en puerto ${PORT}`)
   })

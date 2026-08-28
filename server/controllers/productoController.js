@@ -1,20 +1,25 @@
-import Producto from '../models/Producto.js'
+import pool from '../config/db.js'
 
 export const obtenerProductos = async (req, res) => {
   try {
     const { categoria, busqueda } = req.query
-    let filtro = {}
+    let query = 'SELECT * FROM productos'
+    const params = []
+    const conditions = []
 
     if (categoria && categoria !== 'Todos') {
-      filtro.categoria = categoria
+      params.push(categoria)
+      conditions.push(`categoria = $${params.length}`)
     }
-
     if (busqueda) {
-      filtro.nombre = { $regex: busqueda, $options: 'i' }
+      params.push(`%${busqueda}%`)
+      conditions.push(`nombre ILIKE $${params.length}`)
     }
+    if (conditions.length) query += ' WHERE ' + conditions.join(' AND ')
+    query += ' ORDER BY created_at DESC'
 
-    const productos = await Producto.find(filtro)
-    res.json(productos)
+    const result = await pool.query(query, params)
+    res.json(result.rows)
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }
@@ -22,11 +27,9 @@ export const obtenerProductos = async (req, res) => {
 
 export const obtenerProductoPorId = async (req, res) => {
   try {
-    const producto = await Producto.findById(req.params.id)
-    if (!producto) {
-      return res.status(404).json({ message: 'Producto no encontrado' })
-    }
-    res.json(producto)
+    const result = await pool.query('SELECT * FROM productos WHERE id = $1', [req.params.id])
+    if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
+    res.json(result.rows[0])
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }
@@ -34,8 +37,12 @@ export const obtenerProductoPorId = async (req, res) => {
 
 export const crearProducto = async (req, res) => {
   try {
-    const producto = await Producto.create(req.body)
-    res.status(201).json(producto)
+    const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
+    const result = await pool.query(
+      'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+      [nombre, descripcion, precio, imagen, categoria, disponible !== undefined ? disponible : true]
+    )
+    res.status(201).json(result.rows[0])
   } catch (error) {
     res.status(400).json({ message: 'Error al crear producto', error: error.message })
   }
@@ -43,14 +50,13 @@ export const crearProducto = async (req, res) => {
 
 export const actualizarProducto = async (req, res) => {
   try {
-    const producto = await Producto.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    })
-    if (!producto) {
-      return res.status(404).json({ message: 'Producto no encontrado' })
-    }
-    res.json(producto)
+    const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
+    const result = await pool.query(
+      'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING *',
+      [nombre, descripcion, precio, imagen, categoria, disponible, req.params.id]
+    )
+    if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
+    res.json(result.rows[0])
   } catch (error) {
     res.status(400).json({ message: 'Error al actualizar producto', error: error.message })
   }
@@ -58,10 +64,8 @@ export const actualizarProducto = async (req, res) => {
 
 export const eliminarProducto = async (req, res) => {
   try {
-    const producto = await Producto.findByIdAndDelete(req.params.id)
-    if (!producto) {
-      return res.status(404).json({ message: 'Producto no encontrado' })
-    }
+    const result = await pool.query('DELETE FROM productos WHERE id = $1 RETURNING *', [req.params.id])
+    if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
     res.json({ message: 'Producto eliminado' })
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
@@ -70,8 +74,8 @@ export const eliminarProducto = async (req, res) => {
 
 export const obtenerCategorias = async (req, res) => {
   try {
-    const categorias = await Producto.distinct('categoria')
-    res.json(['Todos', ...categorias])
+    const result = await pool.query('SELECT DISTINCT categoria FROM productos ORDER BY categoria')
+    res.json(['Todos', ...result.rows.map(r => r.categoria)])
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }

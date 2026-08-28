@@ -1,7 +1,6 @@
-import mongoose from 'mongoose'
+import pool from './config/db.js'
+import createTables from './config/schema.js'
 import dotenv from 'dotenv'
-import Producto from './models/Producto.js'
-import Categoria from './models/Categoria.js'
 
 dotenv.config()
 
@@ -14,148 +13,48 @@ const categorias = [
 ]
 
 const productos = [
-  {
-    nombre: "Tres Leches Clásico",
-    descripcion: "Bizcocho esponjoso bañado en tres leches con merengue italiano. Un clásico que nunca falla.",
-    precio: 28.00,
-    imagen: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&h=300&fit=crop",
-    categoria: "Pasteles",
-    disponible: true,
-  },
-  {
-    nombre: "Red Velvet",
-    descripcion: "Pastel de terciopelo rojo con frosting de queso crema. Decoración elegante y sabor inigualable.",
-    precio: 35.00,
-    imagen: "https://images.unsplash.com/photo-1616541823515-76e96f22f363?w=400&h=300&fit=crop",
-    categoria: "Pasteles",
-    disponible: true,
-  },
-  {
-    nombre: "Cupcakes de Vainilla",
-    descripcion: "Pack de 6 cupcakes de vainilla con buttercream de fresa. Perfectos para cualquier celebración.",
-    precio: 18.00,
-    imagen: "https://images.unsplash.com/photo-1576090161236-81f65d1bc1db?w=400&h=300&fit=crop",
-    categoria: "Cupcakes",
-    disponible: true,
-  },
-  {
-    nombre: "Cupcakes de Chocolate",
-    descripcion: "Pack de 6 cupcakes de chocolate belga con ganache. Para los amantes del chocolate.",
-    precio: 20.00,
-    imagen: "https://images.unsplash.com/photo-1607114910221-3b4b6c1d4b97?w=400&h=300&fit=crop",
-    categoria: "Cupcakes",
-    disponible: true,
-  },
-  {
-    nombre: "Galletas de Mantequilla",
-    descripcion: "Galletas crujientes de mantequilla con chispas de chocolate. Receta artesanal.",
-    precio: 12.00,
-    imagen: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&h=300&fit=crop",
-    categoria: "Galletas",
-    disponible: true,
-  },
-  {
-    nombre: "Tiramisú",
-    descripcion: "Clásico postre italiano con capas de bizcocho, café y crema de mascarpone.",
-    precio: 32.00,
-    imagen: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=300&fit=crop",
-    categoria: "Tartas",
-    disponible: true,
-  },
-  {
-    nombre: "Tarta de Fresa",
-    descripcion: "Tarta fresca con crema pastelera y fresas naturales sobre base de galleta.",
-    precio: 30.00,
-    imagen: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=300&fit=crop",
-    categoria: "Tartas",
-    disponible: true,
-  },
-  {
-    nombre: "Brownie de Chocolate",
-    descripcion: "Brownie denso y húmedo con nuez pecana. Chocolate 70% cacao.",
-    precio: 15.00,
-    imagen: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop",
-    categoria: "Galletas",
-    disponible: true,
-  },
-  {
-    nombre: "Cheesecake de Frutos Rojos",
-    descripcion: "Cheesecake cremoso con coulis de frutos rojos. Textura sedosa.",
-    precio: 38.00,
-    imagen: "https://images.unsplash.com/photo-1567171466295-4afa63d45416?w=400&h=300&fit=crop",
-    categoria: "Tartas",
-    disponible: true,
-  },
-  {
-    nombre: "Pastel de Zanahoria",
-    descripcion: "Pastel de zanahoria con nuez y frosting de queso crema. Sano y delicioso.",
-    precio: 26.00,
-    imagen: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=400&h=300&fit=crop",
-    categoria: "Pasteles",
-    disponible: true,
-  },
-  {
-    nombre: "Macarons Franceses",
-    descripcion: "Caja de 12 macarons en sabores variados: pistache, chocolate, fresa, limón.",
-    precio: 24.00,
-    imagen: "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=400&h=300&fit=crop",
-    categoria: "Galletas",
-    disponible: true,
-  },
-  {
-    nombre: "Malteada de Fresa",
-    descripcion: "Malteada cremosa de fresa con crema batida y fresas frescas.",
-    precio: 8.00,
-    imagen: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=300&fit=crop",
-    categoria: "Bebidas",
-    disponible: true,
-  },
-  {
-    nombre: "Café Latte",
-    descripcion: "Café espresso con leche vaporizada. Arte latte incluido.",
-    precio: 6.00,
-    imagen: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=300&fit=crop",
-    categoria: "Bebidas",
-    disponible: true,
-  },
-  {
-    nombre: "Pastel de Chocolate",
-    descripcion: "Pastel de chocolate triple capa con ganache y decoración artesanal.",
-    precio: 40.00,
-    imagen: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400&h=300&fit=crop",
-    categoria: "Pasteles",
-    disponible: true,
-  },
-  {
-    nombre: "Smoothie de Mango",
-    descripcion: "Batido natural de mango con yogur y miel. Refrescante y nutritivo.",
-    precio: 7.00,
-    imagen: "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&h=300&fit=crop",
-    categoria: "Bebidas",
-    disponible: true,
-  },
+  { nombre: 'Torta de Chocolate', descripcion: 'Deliciosa torta de chocolate con ganache.', precio: 35.00, imagen: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800', categoria: 'Pasteles', disponible: true },
+  { nombre: 'Torta de Vainilla', descripcion: 'Torta clásica de vainilla con crema.', precio: 30.00, imagen: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800', categoria: 'Pasteles', disponible: true },
+  { nombre: 'Torta Red Velvet', descripcion: 'Torta red velvet con frosting de queso crema.', precio: 38.00, imagen: 'https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=800', categoria: 'Pasteles', disponible: true },
+  { nombre: 'Cupcake de Vainilla', descripcion: 'Cupcake esponjoso con buttercream.', precio: 6.00, imagen: 'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=800', categoria: 'Cupcakes', disponible: true },
+  { nombre: 'Cupcake de Chocolate', descripcion: 'Cupcake de chocolate con cobertura.', precio: 6.50, imagen: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=800', categoria: 'Cupcakes', disponible: true },
+  { nombre: 'Cupcake de Fresa', descripcion: 'Cupcake de fresa con merengue.', precio: 7.00, imagen: 'https://images.unsplash.com/photo-1587668178277-295251f900ce?w=800', categoria: 'Cupcakes', disponible: true },
+  { nombre: 'Galletas de Avena', descripcion: 'Galletas crujientes de avena y miel.', precio: 8.00, imagen: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800', categoria: 'Galletas', disponible: true },
+  { nombre: 'Galletas de Chocolate', descripcion: 'Galletas con chips de chocolate.', precio: 9.00, imagen: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800', categoria: 'Galletas', disponible: true },
+  { nombre: 'Galletas Decoradas', descripcion: 'Galletas artísticas decoradas a mano.', precio: 12.00, imagen: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800', categoria: 'Galletas', disponible: true },
+  { nombre: 'Tarta de Limón', descripcion: 'Tarta fresca de limón con merengue.', precio: 28.00, imagen: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=800', categoria: 'Tartas', disponible: true },
+  { nombre: 'Tarta de Frutas', descripcion: 'Tarta con frutas frescas de temporada.', precio: 32.00, imagen: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800', categoria: 'Tartas', disponible: true },
+  { nombre: 'Tarta de Manzana', descripcion: 'Tarta tradicional de manzana y canela.', precio: 26.00, imagen: 'https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?w=800', categoria: 'Tartas', disponible: true },
+  { nombre: 'Smoothie de Fresa', descripcion: 'Batido natural de fresa y yogur.', precio: 8.00, imagen: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800', categoria: 'Bebidas', disponible: true },
+  { nombre: 'Chocolate Caliente', descripcion: 'Chocolate caliente artesanal.', precio: 7.00, imagen: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=800', categoria: 'Bebidas', disponible: true },
+  { nombre: 'Café Latte', descripcion: 'Café latte con leche espumosa.', precio: 6.00, imagen: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800', categoria: 'Bebidas', disponible: true },
 ]
 
 const seedDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI)
-    console.log('MongoDB conectado')
+  await pool.connect()
+  await createTables()
 
-    await Categoria.deleteMany({})
-    console.log('Categorías anteriores eliminadas')
-    await Categoria.insertMany(categorias)
-    console.log(`${categorias.length} categorías insertadas`)
+  await pool.query('DELETE FROM pedido_items')
+  await pool.query('DELETE FROM pedidos')
+  await pool.query('DELETE FROM productos')
+  await pool.query('DELETE FROM categorias')
 
-    await Producto.deleteMany({})
-    console.log('Productos anteriores eliminados')
-    await Producto.insertMany(productos)
-    console.log(`${productos.length} productos insertados`)
-
-    process.exit(0)
-  } catch (error) {
-    console.error('Error al insertar datos:', error.message)
-    process.exit(1)
+  for (const cat of categorias) {
+    await pool.query(
+      'INSERT INTO categorias (nombre, activa, orden) VALUES ($1, $2, $3)',
+      [cat.nombre, cat.activa, cat.orden]
+    )
   }
+
+  for (const prod of productos) {
+    await pool.query(
+      'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6)',
+      [prod.nombre, prod.descripcion, prod.precio, prod.imagen, prod.categoria, prod.disponible]
+    )
+  }
+
+  console.log('Base de datos poblada correctamente')
+  process.exit(0)
 }
 
 seedDB()

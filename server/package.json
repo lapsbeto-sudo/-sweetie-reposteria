@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "node --watch server.js",
     "seed": "node seed.js",
-    "seed:banners": "node seedBanners.js",
     "start": "node server.js"
   },
   "dependencies": {
@@ -13,8 +12,8 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mongoose": "^9.9.3",
     "multer": "^2.2.0",
-    "multer-storage-cloudinary": "^4.0.0"
+    "multer-storage-cloudinary": "^4.0.0",
+    "pg": "^8.13.0"
   }
 }

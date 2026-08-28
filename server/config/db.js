@@ -1,13 +1,8 @@
-import mongoose from 'mongoose'
+import pg from 'pg'
 
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI)
-    console.log(`MongoDB conectado: ${conn.connection.host}`)
-  } catch (error) {
-    console.error(`Error de conexión: ${error.message}`)
-    process.exit(1)
-  }
-}
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+})
 
-export default connectDB
+export default pool
