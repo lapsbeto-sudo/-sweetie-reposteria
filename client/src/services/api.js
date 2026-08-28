@@ -5,6 +5,11 @@ const getAuthHeaders = () => {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
+const parseProducto = (p) => ({ ...p, precio: Number(p.precio) })
+const parseProductos = (arr) => arr.map(parseProducto)
+const parsePedido = (p) => ({ ...p, total: Number(p.total), productos: p.productos?.map(i => ({ ...i, precio: Number(i.precio) })) || [] })
+const parsePedidos = (arr) => arr.map(parsePedido)
+
 export const api = {
   productos: {
     getAll: async (categoria, busqueda) => {
@@ -15,13 +20,13 @@ export const api = {
       const query = params.toString()
       const res = await fetch(`${API_URL}/productos${query ? `?${query}` : ''}`)
       if (!res.ok) throw new Error('Error al obtener productos')
-      return res.json()
+      return parseProductos(await res.json())
     },
 
     getById: async (id) => {
       const res = await fetch(`${API_URL}/productos/${id}`)
       if (!res.ok) throw new Error('Producto no encontrado')
-      return res.json()
+      return parseProducto(await res.json())
     },
 
     getCategorias: async () => {
@@ -68,19 +73,19 @@ export const api = {
         body: JSON.stringify(pedido),
       })
       if (!res.ok) throw new Error('Error al crear pedido')
-      return res.json()
+      return parsePedido(await res.json())
     },
 
     getAll: async () => {
       const res = await fetch(`${API_URL}/pedidos`)
       if (!res.ok) throw new Error('Error al obtener pedidos')
-      return res.json()
+      return parsePedidos(await res.json())
     },
 
     getById: async (id) => {
       const res = await fetch(`${API_URL}/pedidos/${id}`)
       if (!res.ok) throw new Error('Pedido no encontrado')
-      return res.json()
+      return parsePedido(await res.json())
     },
 
     updateEstado: async (id, estado) => {
