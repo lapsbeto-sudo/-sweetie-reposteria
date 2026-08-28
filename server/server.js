@@ -41,6 +41,10 @@ app.get('/api/health', async (req, res) => {
 })
 
 const iniciarServidor = async () => {
+  if (!process.env.DATABASE_URL) {
+    console.error('ERROR: DATABASE_URL no está configurada')
+    process.exit(1)
+  }
   await pool.connect()
   console.log('PostgreSQL conectado')
   await createTables()
