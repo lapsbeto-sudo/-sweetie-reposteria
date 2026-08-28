@@ -17,8 +17,20 @@ dotenv.config()
 const app = express()
 const PORT = process.env.PORT || 5000
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'https://sweetie-reposteria.vercel.app',
+  'http://localhost:5173',
+].filter(Boolean)
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(null, true)
+    }
+  },
   credentials: true,
 }))
 app.use(express.json())
@@ -38,6 +50,10 @@ app.get('/api/health', async (req, res) => {
   } catch (error) {
     res.status(500).json({ status: 'error', message: 'DB desconectada', error: error.message })
   }
+})
+
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Sweetie Repostería API' })
 })
 
 app.get('/api/seed', authMiddleware, async (req, res) => {
