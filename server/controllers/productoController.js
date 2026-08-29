@@ -38,8 +38,7 @@ export const obtenerProductoPorId = async (req, res) => {
 export const crearProducto = async (req, res) => {
   try {
     const { nombre, descripcion, precio, categoria, disponible } = req.body
-    const baseUrl = `${req.protocol}://${req.get('host')}`
-    const imagen = req.file ? `${baseUrl}/uploads/${req.file.filename}` : req.body.imagen
+    const imagen = req.file ? req.file.path : req.body.imagen
     const result = await pool.query(
       'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible !== undefined ? disponible : true]
@@ -53,8 +52,7 @@ export const crearProducto = async (req, res) => {
 export const actualizarProducto = async (req, res) => {
   try {
     const { nombre, descripcion, precio, categoria, disponible } = req.body
-    const baseUrl = `${req.protocol}://${req.get('host')}`
-    const imagen = req.file ? `${baseUrl}/uploads/${req.file.filename}` : req.body.imagen
+    const imagen = req.file ? req.file.path : req.body.imagen
     const result = await pool.query(
       'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible, req.params.id]

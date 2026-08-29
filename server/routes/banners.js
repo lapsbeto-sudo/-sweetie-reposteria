@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import multer from 'multer'
+import storage from '../config/cloudinary.js'
 import {
   obtenerBanners,
   obtenerBannerPorId,
@@ -8,17 +9,6 @@ import {
   eliminarBanner,
   actualizarOrden,
 } from '../controllers/bannerController.js'
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/')
-  },
-  filename: (req, file, cb) => {
-    const ext = file.originalname.split('.').pop()
-    const nombreArchivo = `img-${Date.now()}-${Math.round(Math.random() * 1E9)}.${ext}`
-    cb(null, nombreArchivo)
-  },
-})
 
 const upload = multer({
   storage,

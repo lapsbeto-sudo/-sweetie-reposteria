@@ -26,8 +26,7 @@ export const obtenerBannerPorId = async (req, res) => {
 export const crearBanner = async (req, res) => {
   try {
     const { titulo, subtitulo, botonTexto, botonEnlace, activo, orden } = req.body
-    const baseUrl = `${req.protocol}://${req.get('host')}`
-    const imagen = req.file ? `${baseUrl}/uploads/${req.file.filename}` : req.body.imagen
+    const imagen = req.file ? req.file.path : req.body.imagen
     const result = await pool.query(
       'INSERT INTO banners (titulo, subtitulo, imagen, boton_texto, boton_enlace, activo, orden) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id as _id, titulo, subtitulo, imagen, boton_texto, boton_enlace, activo, orden, created_at, updated_at',
       [titulo, subtitulo || '', imagen, botonTexto || 'Ver Productos', botonEnlace || '/productos', activo !== undefined ? activo : true, orden || 0]
@@ -41,8 +40,7 @@ export const crearBanner = async (req, res) => {
 export const actualizarBanner = async (req, res) => {
   try {
     const { titulo, subtitulo, botonTexto, botonEnlace, activo, orden } = req.body
-    const baseUrl = `${req.protocol}://${req.get('host')}`
-    const imagen = req.file ? `${baseUrl}/uploads/${req.file.filename}` : req.body.imagen
+    const imagen = req.file ? req.file.path : req.body.imagen
     const result = await pool.query(
       'UPDATE banners SET titulo=$1, subtitulo=$2, imagen=$3, boton_texto=$4, boton_enlace=$5, activo=$6, orden=$7, updated_at=NOW() WHERE id=$8 RETURNING id as _id, titulo, subtitulo, imagen, boton_texto, boton_enlace, activo, orden, created_at, updated_at',
       [titulo, subtitulo, imagen, botonTexto, botonEnlace, activo, orden, req.params.id]
