@@ -23,7 +23,7 @@ export const crearPedido = async (req, res) => {
     await client.query('COMMIT')
 
     const fullPedido = await pool.query(`
-      SELECT p.*, json_agg(json_build_object(
+      SELECT p.*, p.id AS _id, json_agg(json_build_object(
         'id', pi.id, 'cantidad', pi.cantidad, 'precio', pi.precio,
         'producto', json_build_object('id', pr.id, 'nombre', pr.nombre, 'imagen', pr.imagen)
       )) as productos
@@ -47,7 +47,7 @@ export const obtenerPedidos = async (req, res) => {
   try {
     const { estado } = req.query
     let query = `
-      SELECT p.*, json_agg(json_build_object(
+      SELECT p.*, p.id AS _id, json_agg(json_build_object(
         'id', pi.id, 'cantidad', pi.cantidad, 'precio', pi.precio,
         'producto', json_build_object('id', pr.id, 'nombre', pr.nombre, 'imagen', pr.imagen)
       )) as productos
@@ -72,7 +72,7 @@ export const obtenerPedidos = async (req, res) => {
 export const obtenerPedidoPorId = async (req, res) => {
   try {
     const result = await pool.query(`
-      SELECT p.*, json_agg(json_build_object(
+      SELECT p.*, p.id AS _id, json_agg(json_build_object(
         'id', pi.id, 'cantidad', pi.cantidad, 'precio', pi.precio,
         'producto', json_build_object('id', pr.id, 'nombre', pr.nombre, 'imagen', pr.imagen)
       )) as productos
@@ -99,7 +99,7 @@ export const actualizarEstadoPedido = async (req, res) => {
     if (!result.rows.length) return res.status(404).json({ message: 'Pedido no encontrado' })
 
     const fullPedido = await pool.query(`
-      SELECT p.*, json_agg(json_build_object(
+      SELECT p.*, p.id AS _id, json_agg(json_build_object(
         'id', pi.id, 'cantidad', pi.cantidad, 'precio', pi.precio,
         'producto', json_build_object('id', pr.id, 'nombre', pr.nombre, 'imagen', pr.imagen)
       )) as productos
