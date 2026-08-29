@@ -54,7 +54,7 @@ export default function Checkout() {
 
       limpiarCarrito()
 
-      window.open(`https://wa.me/593991234567?text=${mensaje}`, '_blank')
+      window.open(`https://wa.me/593998676026?text=${mensaje}`, '_blank')
 
       navigate('/pedidos')
     } catch (error) {

@@ -9,7 +9,7 @@ export default function Navbar({ onAbrirCarrito }) {
   const [contactoAbierto, setContactoAbierto] = useState(false)
   const [config, setConfig] = useState({
     logo: { imagen: '', texto: 'Sweetie', subtexto: 'Repostería' },
-    tienda: { whatsapp: '593991234567', telefono: '+593 99 123 4567', email: 'info@sweetie.com', instagram: '@sweetie.reposteria', horario: { lunesSabado: '8:00 AM - 8:00 PM', domingo: '9:00 AM - 5:00 PM' } }
+    tienda: { whatsapp: '593998676026', telefono: '+593 99 867 6026', email: 'info@sweetie.com', instagram: '@sweetie.reposteria', horario: { lunesSabado: '8:00 AM - 8:00 PM', domingo: '9:00 AM - 5:00 PM' } }
   })
 
   useEffect(() => {

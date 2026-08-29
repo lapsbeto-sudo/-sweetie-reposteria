@@ -49,7 +49,7 @@ const createTables = async () => {
         tienda_telefono VARCHAR(50) DEFAULT '+593 99 123 4567',
         tienda_email VARCHAR(200) DEFAULT 'info@sweetie.com',
         tienda_instagram VARCHAR(200) DEFAULT '@sweetie.reposteria',
-        tienda_whatsapp VARCHAR(50) DEFAULT '593991234567',
+        tienda_whatsapp VARCHAR(50) DEFAULT '593998676026',
         tienda_horario_lunes_sabado VARCHAR(100) DEFAULT '8:00 AM - 8:00 PM',
         tienda_horario_domingo VARCHAR(100) DEFAULT '9:00 AM - 5:00 PM',
         created_at TIMESTAMP DEFAULT NOW(),

@@ -38,7 +38,7 @@ const configuracionSchema = new mongoose.Schema({
     },
     whatsapp: {
       type: String,
-      default: '593991234567',
+      default: '593998676026',
     },
     horario: {
       lunesSabado: { type: String, default: '8:00 AM - 8:00 PM' },

@@ -241,7 +241,7 @@ export default function AdminConfig() {
                 type="text"
                 value={config.tienda.whatsapp}
                 onChange={(e) => handleChangeTienda('whatsapp', e.target.value)}
-                placeholder="593991234567"
+                placeholder="593998676026"
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
               />
             </div>

@@ -203,7 +203,7 @@ export default function Home() {
               Ver Productos
             </Link>
             <a
-              href="https://wa.me/593991234567?text=Hola!%20Me%20interesa%20hacer%20un%20pedido"
+              href="https://wa.me/593998676026?text=Hola!%20Me%20interesa%20hacer%20un%20pedido"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block bg-green-500 text-white px-8 py-4 rounded-full font-semibold hover:bg-green-600 transition-all duration-300 hover:scale-105"

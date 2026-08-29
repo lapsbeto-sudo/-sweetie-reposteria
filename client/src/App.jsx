@@ -55,7 +55,7 @@ function App() {
             <Carrito abierto={carritoAbierto} onCerrar={() => setCarritoAbierto(false)} />
 
             <a
-              href="https://wa.me/593991234567?text=Hola!%20Me%20interesa%20hacer%20un%20pedido"
+              href="https://wa.me/593998676026?text=Hola!%20Me%20interesa%20hacer%20un%20pedido"
               target="_blank"
               rel="noopener noreferrer"
               className="whatsapp-float"
