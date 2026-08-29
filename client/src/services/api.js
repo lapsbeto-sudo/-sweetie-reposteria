@@ -10,6 +10,31 @@ const parseProductos = (arr) => arr.map(parseProducto)
 const parsePedido = (p) => ({ ...p, total: Number(p.total), productos: p.productos?.map(i => ({ ...i, precio: Number(i.precio) })) || [] })
 const parsePedidos = (arr) => arr.map(parsePedido)
 
+const enviarConArchivo = async (url, method, data, file) => {
+  if (file) {
+    const formData = new FormData()
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) formData.append(key, value)
+    })
+    formData.append('imagen', file)
+    const res = await fetch(url, {
+      method,
+      headers: getAuthHeaders(),
+      body: formData,
+    })
+    if (!res.ok) throw new Error('Error al enviar')
+    return res.json()
+  } else {
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) throw new Error('Error al enviar')
+    return res.json()
+  }
+}
+
 export const api = {
   productos: {
     getAll: async (categoria, busqueda) => {
@@ -35,24 +60,12 @@ export const api = {
       return res.json()
     },
 
-    create: async (producto) => {
-      const res = await fetch(`${API_URL}/productos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify(producto),
-      })
-      if (!res.ok) throw new Error('Error al crear producto')
-      return res.json()
+    create: async (producto, file) => {
+      return enviarConArchivo(`${API_URL}/productos`, 'POST', producto, file)
     },
 
-    update: async (id, producto) => {
-      const res = await fetch(`${API_URL}/productos/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify(producto),
-      })
-      if (!res.ok) throw new Error('Error al actualizar producto')
-      return res.json()
+    update: async (id, producto, file) => {
+      return enviarConArchivo(`${API_URL}/productos/${id}`, 'PUT', producto, file)
     },
 
     delete: async (id) => {
@@ -113,24 +126,12 @@ export const api = {
       return res.json()
     },
 
-    create: async (banner) => {
-      const res = await fetch(`${API_URL}/banners`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify(banner),
-      })
-      if (!res.ok) throw new Error('Error al crear banner')
-      return res.json()
+    create: async (banner, file) => {
+      return enviarConArchivo(`${API_URL}/banners`, 'POST', banner, file)
     },
 
-    update: async (id, banner) => {
-      const res = await fetch(`${API_URL}/banners/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify(banner),
-      })
-      if (!res.ok) throw new Error('Error al actualizar banner')
-      return res.json()
+    update: async (id, banner, file) => {
+      return enviarConArchivo(`${API_URL}/banners/${id}`, 'PUT', banner, file)
     },
 
     delete: async (id) => {

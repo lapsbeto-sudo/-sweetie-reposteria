@@ -8,6 +8,7 @@ export default function AdminProductos() {
   const [cargando, setCargando] = useState(true)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [productoEditando, setProductoEditando] = useState(null)
+  const [archivo, setArchivo] = useState(null)
   const [formulario, setFormulario] = useState({
     nombre: '',
     descripcion: '',
@@ -58,6 +59,7 @@ export default function AdminProductos() {
         disponible: true,
       })
     }
+    setArchivo(null)
     setModalAbierto(true)
   }
 
@@ -70,12 +72,13 @@ export default function AdminProductos() {
       }
 
       if (productoEditando) {
-        await api.productos.update(productoEditando._id, datos)
+        await api.productos.update(productoEditando._id, datos, archivo)
       } else {
-        await api.productos.create(datos)
+        await api.productos.create(datos, archivo)
       }
 
       setModalAbierto(false)
+      setArchivo(null)
       cargarDatos()
     } catch (error) {
       console.error('Error al guardar producto:', error)
@@ -92,6 +95,10 @@ export default function AdminProductos() {
       console.error('Error al eliminar producto:', error)
       alert('Error al eliminar el producto')
     }
+  }
+
+  const handleCambioArchivo = (e) => {
+    setArchivo(e.target.files[0] || null)
   }
 
   if (cargando) {
@@ -225,7 +232,7 @@ export default function AdminProductos() {
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
                   >
                     {categorias.map(cat => (
-                      <option key={cat._id} value={cat.nombre}>{cat.nombre}</option>
+                      <option key={cat._id || cat} value={cat.nombre || cat}>{cat.nombre || cat}</option>
                     ))}
                   </select>
                 </div>
@@ -234,17 +241,34 @@ export default function AdminProductos() {
                   <label className="block text-sm font-medium text-marron mb-2">Imagen del Producto</label>
                   <div className="space-y-3">
                     <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCambioArchivo}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
+                    />
+                    <p className="text-xs text-marron-claro">Sube una imagen desde tu computadora (JPG, PNG, WebP)</p>
+                    <div className="flex items-center gap-2 text-xs text-marron-claro">
+                      <span className="bg-gray-100 px-2 py-1 rounded">ó</span>
+                    </div>
+                    <input
                       type="url"
-                      placeholder="URL de la imagen (Unsplash, etc.)"
+                      placeholder="Pega una URL de imagen (Unsplash, etc.)"
                       value={formulario.imagen}
                       onChange={(e) => setFormulario({...formulario, imagen: e.target.value})}
                       className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
                     />
-                    <p className="text-xs text-marron-claro">Pega una URL de imagen de Unsplash, Imgur, etc.</p>
+                    <p className="text-xs text-marron-claro">URL de imagen externa (Unsplash, Imgur, etc.)</p>
                   </div>
                 </div>
 
-                {formulario.imagen && (
+                {archivo && (
+                  <div>
+                    <p className="text-sm text-marron-claro mb-2">Archivo seleccionado:</p>
+                    <p className="text-sm text-marron font-medium">{archivo.name}</p>
+                  </div>
+                )}
+
+                {formulario.imagen && !archivo && (
                   <div>
                     <p className="text-sm text-marron-claro mb-2">Vista previa:</p>
                     <img

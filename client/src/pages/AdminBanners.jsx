@@ -7,6 +7,7 @@ export default function AdminBanners() {
   const [cargando, setCargando] = useState(true)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [bannerEditando, setBannerEditando] = useState(null)
+  const [archivo, setArchivo] = useState(null)
   const [formulario, setFormulario] = useState({
     titulo: '',
     subtitulo: '',
@@ -56,6 +57,7 @@ export default function AdminBanners() {
         orden: banners.length,
       })
     }
+    setArchivo(null)
     setModalAbierto(true)
   }
 
@@ -63,11 +65,12 @@ export default function AdminBanners() {
     e.preventDefault()
     try {
       if (bannerEditando) {
-        await api.banners.update(bannerEditando._id, formulario)
+        await api.banners.update(bannerEditando._id, formulario, archivo)
       } else {
-        await api.banners.create(formulario)
+        await api.banners.create(formulario, archivo)
       }
       setModalAbierto(false)
+      setArchivo(null)
       cargarBanners()
     } catch (error) {
       console.error('Error al guardar banner:', error)
@@ -93,6 +96,10 @@ export default function AdminBanners() {
     } catch (error) {
       console.error('Error al cambiar estado:', error)
     }
+  }
+
+  const handleCambioArchivo = (e) => {
+    setArchivo(e.target.files[0] || null)
   }
 
   if (cargando) {
@@ -184,7 +191,7 @@ export default function AdminBanners() {
                         {banner.activo ? (
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
                           </svg>
                         ) : (
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -247,15 +254,32 @@ export default function AdminBanners() {
                   <label className="block text-sm font-medium text-marron mb-2">Imagen del Banner</label>
                   <div className="space-y-3">
                     <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCambioArchivo}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
+                    />
+                    <p className="text-xs text-marron-claro">Sube una imagen desde tu computadora (JPG, PNG, WebP)</p>
+                    <div className="flex items-center gap-2 text-xs text-marron-claro">
+                      <span className="bg-gray-100 px-2 py-1 rounded">ó</span>
+                    </div>
+                    <input
                       type="url"
-                      placeholder="URL de la imagen (Unsplash, etc.)"
+                      placeholder="Pega una URL de imagen (Unsplash, etc.)"
                       value={formulario.imagen}
                       onChange={(e) => setFormulario({...formulario, imagen: e.target.value})}
                       className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
                     />
-                    <p className="text-xs text-marron-claro">Pega una URL de imagen de Unsplash, Imgur, etc.</p>
+                    <p className="text-xs text-marron-claro">URL de imagen externa (Unsplash, Imgur, etc.)</p>
                   </div>
                 </div>
+
+                {archivo && (
+                  <div>
+                    <p className="text-sm text-marron-claro mb-2">Archivo seleccionado:</p>
+                    <p className="text-sm text-marron font-medium">{archivo.name}</p>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <input
@@ -296,7 +320,7 @@ export default function AdminBanners() {
                   </div>
                 </div>
 
-                {formulario.imagen && (
+                {formulario.imagen && !archivo && (
                   <div>
                     <p className="text-sm text-marron-claro mb-2">Vista previa:</p>
                     <img

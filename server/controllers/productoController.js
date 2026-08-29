@@ -27,7 +27,7 @@ export const obtenerProductos = async (req, res) => {
 
 export const obtenerProductoPorId = async (req, res) => {
   try {
-    const result = await pool.query('SELECT id AS _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at FROM productos WHERE _id = $1', [req.params.id])
+    const result = await pool.query('SELECT id AS _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at FROM productos WHERE id = $1', [req.params.id])
     if (!result.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
     res.json(result.rows[0])
   } catch (error) {
@@ -37,7 +37,8 @@ export const obtenerProductoPorId = async (req, res) => {
 
 export const crearProducto = async (req, res) => {
   try {
-    const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
+    const { nombre, descripcion, precio, categoria, disponible } = req.body
+    const imagen = req.file ? `/uploads/${req.file.filename}` : req.body.imagen
     const result = await pool.query(
       'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria, disponible) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible !== undefined ? disponible : true]
@@ -50,7 +51,8 @@ export const crearProducto = async (req, res) => {
 
 export const actualizarProducto = async (req, res) => {
   try {
-    const { nombre, descripcion, precio, imagen, categoria, disponible } = req.body
+    const { nombre, descripcion, precio, categoria, disponible } = req.body
+    const imagen = req.file ? `/uploads/${req.file.filename}` : req.body.imagen
     const result = await pool.query(
       'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible, req.params.id]
