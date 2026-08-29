@@ -66,6 +66,7 @@ export default function Home() {
             <img
               src={banner.imagen}
               alt=""
+              loading={index === 0 ? 'eager' : 'lazy'}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent" />

@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import rateLimit from 'express-rate-limit'
 import pool from './config/db.js'
 import createTables from './config/schema.js'
 import productosRoutes from './routes/productos.js'
@@ -35,6 +36,25 @@ app.use(cors({
 }))
 app.use(express.json())
 app.use('/uploads', express.static('uploads'))
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { message: 'Demasiadas peticiones, intenta de nuevo en 15 minutos' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { message: 'Demasiados intentos de login, intenta de nuevo en 15 minutos' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+app.use('/api/', limiter)
+app.use('/api/auth', authLimiter)
 
 app.use('/api/productos', productosRoutes)
 app.use('/api/pedidos', pedidosRoutes)

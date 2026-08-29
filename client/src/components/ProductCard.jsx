@@ -11,6 +11,7 @@ export default function ProductCard({ producto }) {
           <img
             src={producto.imagen}
             alt={producto.nombre}
+            loading="lazy"
             className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
           />
         </div>
