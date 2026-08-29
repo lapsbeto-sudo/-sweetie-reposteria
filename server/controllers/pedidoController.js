@@ -1,5 +1,12 @@
 import pool from '../config/db.js'
 
+const buildCliente = (row) => ({
+  nombre: row.cliente_nombre,
+  email: row.cliente_email,
+  telefono: row.cliente_telefono,
+  direccion: row.cliente_direccion,
+})
+
 export const crearPedido = async (req, res) => {
   const client = await pool.connect()
   try {
@@ -34,7 +41,9 @@ export const crearPedido = async (req, res) => {
       GROUP BY p.id
     `, [pedido.id])
 
-    res.status(201).json(fullPedido.rows[0])
+    const row = fullPedido.rows[0]
+    row.cliente = buildCliente(row)
+    res.status(201).json(row)
   } catch (error) {
     await client.query('ROLLBACK')
     res.status(400).json({ message: 'Error al crear pedido', error: error.message })
@@ -63,7 +72,7 @@ export const obtenerPedidos = async (req, res) => {
     query += ' GROUP BY p.id ORDER BY p.created_at DESC'
 
     const result = await pool.query(query, params)
-    res.json(result.rows)
+    res.json(result.rows.map(row => ({ ...row, cliente: buildCliente(row) })))
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }
@@ -83,7 +92,9 @@ export const obtenerPedidoPorId = async (req, res) => {
       GROUP BY p.id
     `, [req.params.id])
     if (!result.rows.length) return res.status(404).json({ message: 'Pedido no encontrado' })
-    res.json(result.rows[0])
+    const row = result.rows[0]
+    row.cliente = buildCliente(row)
+    res.json(row)
   } catch (error) {
     res.status(500).json({ message: 'Error del servidor', error: error.message })
   }
@@ -110,7 +121,9 @@ export const actualizarEstadoPedido = async (req, res) => {
       GROUP BY p.id
     `, [req.params.id])
 
-    res.json(fullPedido.rows[0])
+    const row = fullPedido.rows[0]
+    row.cliente = buildCliente(row)
+    res.json(row)
   } catch (error) {
     res.status(400).json({ message: 'Error al actualizar pedido', error: error.message })
   }
