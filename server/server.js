@@ -73,6 +73,14 @@ app.get('/api/health', async (req, res) => {
   }
 })
 
+app.get('/api/debug/cloudinary', (req, res) => {
+  res.json({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME ? 'configurado' : 'FALTA',
+    api_key: process.env.CLOUDINARY_API_KEY ? 'configurado' : 'FALTA',
+    api_secret: process.env.CLOUDINARY_API_SECRET ? 'configurado' : 'FALTA',
+  })
+})
+
 app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'Sweetie Reposteria API' })
 })
