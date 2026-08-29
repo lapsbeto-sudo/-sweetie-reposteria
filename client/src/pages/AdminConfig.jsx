@@ -7,6 +7,7 @@ export default function AdminConfig() {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [exito, setExito] = useState(false)
+  const [subiendoLogo, setSubiendoLogo] = useState(false)
 
   useEffect(() => {
     cargarConfig()
@@ -28,6 +29,31 @@ export default function AdminConfig() {
       ...prev,
       logo: { ...prev.logo, [campo]: valor }
     }))
+  }
+
+  const handleSubirLogo = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    setSubiendoLogo(true)
+    try {
+      const token = sessionStorage.getItem('admin_token')
+      const formData = new FormData()
+      formData.append('logo', file)
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+      const res = await fetch(`${API_URL}/configuracion/logo`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      })
+      if (!res.ok) throw new Error('Error al subir logo')
+      const { url } = await res.json()
+      setConfig(prev => ({ ...prev, logo: { ...prev.logo, imagen: url } }))
+    } catch (error) {
+      console.error('Error al subir logo:', error)
+      alert('Error al subir el logo')
+    } finally {
+      setSubiendoLogo(false)
+    }
   }
 
   const handleChangeTienda = (campo, valor) => {
@@ -125,15 +151,38 @@ export default function AdminConfig() {
                       </div>
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 space-y-3">
+                    <label className="block">
+                      <span className="bg-rosa text-white px-4 py-2 rounded-xl font-medium hover:bg-pink-600 transition-colors cursor-pointer inline-flex items-center gap-2">
+                        {subiendoLogo ? (
+                          <>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                            Subiendo...
+                          </>
+                        ) : (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Subir Logo
+                          </>
+                        )}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleSubirLogo}
+                        className="hidden"
+                        disabled={subiendoLogo}
+                      />
+                    </label>
                     <input
                       type="url"
-                      placeholder="URL del logo (Unsplash, etc.)"
+                      placeholder="O pega una URL de imagen"
                       value={config.logo.imagen}
                       onChange={(e) => handleChangeLogo('imagen', e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none text-sm"
                     />
-                    <p className="text-xs text-marron-claro mt-2">URL de imagen del logo</p>
                   </div>
                 </div>
               </div>
