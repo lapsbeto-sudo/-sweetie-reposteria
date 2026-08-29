@@ -40,7 +40,12 @@ export const crearBanner = async (req, res) => {
 export const actualizarBanner = async (req, res) => {
   try {
     const { titulo, subtitulo, botonTexto, botonEnlace, activo, orden } = req.body
-    const imagen = req.file ? req.file.path : req.body.imagen
+    let imagen = req.file ? req.file.path : req.body.imagen
+    if (!imagen) {
+      const actual = await pool.query('SELECT imagen FROM banners WHERE id = $1', [req.params.id])
+      if (!actual.rows.length) return res.status(404).json({ message: 'Banner no encontrado' })
+      imagen = actual.rows[0].imagen
+    }
     const result = await pool.query(
       'UPDATE banners SET titulo=$1, subtitulo=$2, imagen=$3, boton_texto=$4, boton_enlace=$5, activo=$6, orden=$7, updated_at=NOW() WHERE id=$8 RETURNING id as _id, titulo, subtitulo, imagen, boton_texto, boton_enlace, activo, orden, created_at, updated_at',
       [titulo, subtitulo, imagen, botonTexto, botonEnlace, activo, orden, req.params.id]

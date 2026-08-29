@@ -52,7 +52,12 @@ export const crearProducto = async (req, res) => {
 export const actualizarProducto = async (req, res) => {
   try {
     const { nombre, descripcion, precio, categoria, disponible } = req.body
-    const imagen = req.file ? req.file.path : req.body.imagen
+    let imagen = req.file ? req.file.path : req.body.imagen
+    if (!imagen) {
+      const actual = await pool.query('SELECT imagen FROM productos WHERE id = $1', [req.params.id])
+      if (!actual.rows.length) return res.status(404).json({ message: 'Producto no encontrado' })
+      imagen = actual.rows[0].imagen
+    }
     const result = await pool.query(
       'UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, imagen=$4, categoria=$5, disponible=$6, updated_at=NOW() WHERE id=$7 RETURNING id as _id, nombre, descripcion, precio, imagen, categoria, disponible, created_at',
       [nombre, descripcion, precio, imagen, categoria, disponible, req.params.id]
