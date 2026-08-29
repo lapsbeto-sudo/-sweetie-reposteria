@@ -83,13 +83,6 @@ export default function Carrito({ abierto, onCerrar }) {
             >
               Pedir por WhatsApp
             </Link>
-            <Link
-              to="/pedidos"
-              onClick={onCerrar}
-              className="block w-full text-marron-claro text-sm hover:text-rosa transition-colors text-center"
-            >
-              Ver mis pedidos
-            </Link>
             <button
               onClick={limpiarCarrito}
               className="w-full text-marron-claro text-sm hover:text-red-500 transition-colors"

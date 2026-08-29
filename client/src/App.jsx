@@ -39,7 +39,6 @@ function App() {
                 <Route path="/productos" element={<Productos />} />
                 <Route path="/producto/:id" element={<ProductoDetalle />} />
                 <Route path="/checkout" element={<Checkout />} />
-                <Route path="/pedidos" element={<Pedidos />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin" element={<RutaProtegida><Admin /></RutaProtegida>} />
                 <Route path="/admin/productos" element={<RutaProtegida><AdminProductos /></RutaProtegida>} />

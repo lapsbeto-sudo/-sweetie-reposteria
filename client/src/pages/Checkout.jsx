@@ -56,7 +56,7 @@ export default function Checkout() {
 
       window.open(`https://wa.me/593998676026?text=${mensaje}`, '_blank')
 
-      navigate('/pedidos')
+      navigate('/')
     } catch (error) {
       console.error('Error al crear pedido:', error)
       alert('Error al procesar el pedido. Intenta de nuevo.')

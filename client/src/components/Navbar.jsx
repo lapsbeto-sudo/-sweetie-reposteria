@@ -49,9 +49,6 @@ export default function Navbar({ onAbrirCarrito }) {
             <Link to="/productos" className="text-marron hover:text-rosa transition-colors font-medium">
               Productos
             </Link>
-            <Link to="/pedidos" className="text-marron hover:text-rosa transition-colors font-medium">
-              Mis Pedidos
-            </Link>
             <button
               onClick={() => setContactoAbierto(true)}
               className="text-marron hover:text-rosa transition-colors font-medium"
@@ -93,9 +90,6 @@ export default function Navbar({ onAbrirCarrito }) {
             </Link>
             <Link to="/productos" className="block py-2 text-marron hover:text-rosa" onClick={() => setMenuAbierto(false)}>
               Productos
-            </Link>
-            <Link to="/pedidos" className="block py-2 text-marron hover:text-rosa" onClick={() => setMenuAbierto(false)}>
-              Mis Pedidos
             </Link>
             <button
               onClick={() => { setContactoAbierto(true); setMenuAbierto(false) }}
