@@ -18,17 +18,12 @@ const storage = multer.diskStorage({
     const nombreArchivo = `img-${Date.now()}-${Math.round(Math.random() * 1E9)}.${ext}`
     cb(null, nombreArchivo)
   },
-  fileFilter: (req, file, cb) => {
-    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-    if (tiposPermitidos.includes(file.mimetype)) {
-      cb(null, true)
-    } else {
-      cb(new Error('Solo se permiten imagenes (JPG, PNG, WebP, GIF)'), false)
-    }
-  },
 })
 
-const upload = multer({ storage })
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+})
 
 const router = Router()
 

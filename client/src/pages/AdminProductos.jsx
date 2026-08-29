@@ -242,11 +242,11 @@ export default function AdminProductos() {
                   <div className="space-y-3">
                     <input
                       type="file"
-                      accept="image/*"
+                      accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.jfif"
                       onChange={handleCambioArchivo}
                       className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-rosa focus:outline-none"
                     />
-                    <p className="text-xs text-marron-claro">Sube una imagen desde tu computadora (JPG, PNG, WebP)</p>
+                    <p className="text-xs text-marron-claro">Sube una imagen (JPG, PNG, WebP, GIF, BMP, JFIF)</p>
                     <div className="flex items-center gap-2 text-xs text-marron-claro">
                       <span className="bg-gray-100 px-2 py-1 rounded">ó</span>
                     </div>
