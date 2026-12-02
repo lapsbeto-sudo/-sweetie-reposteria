@@ -45,6 +45,14 @@ const limiter = rateLimit({
   legacyHeaders: false,
 })
 
+const catalogLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 300,
+  message: { message: 'El catálogo está recibiendo muchas consultas. Intenta de nuevo en un minuto.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -53,7 +61,12 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-app.use('/api/', limiter)
+app.use('/api/', (req, res, next) => {
+  const publicRead = (req.method === 'GET' || req.method === 'HEAD') &&
+    /^\/(productos|banners|categorias|configuracion)(\/|$)/i.test(req.path)
+  if (publicRead) return catalogLimiter(req, res, next)
+  return limiter(req, res, next)
+})
 app.use('/api/auth', authLimiter)
 
 app.use('/api/productos', productosRoutes)
